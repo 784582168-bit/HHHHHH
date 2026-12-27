@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>老陈醋坊 · 古法酿醋小游戏</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5eee0;
+    color: #3b2416;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    padding: 14px;
+  }
+  .app {
+    width: 100%;
+    max-width: 450px;
+    background: #fffaf0;
+    border: 1px solid #e2d2b8;
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(74, 44, 29, 0.12);
+    overflow: hidden;
+    align-self: flex-start;
+  }
+  header {
+    padding: 13px 18px;
+    background: #4a2c1d;
+    color: #f8ecd8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { font-size: 16px; margin: 0; letter-spacing: 1px; }
+  header .meta { font-size: 12px; opacity: .9; }
+
+  /* 顶部七道工序图示进度条 */
+  .process-strip {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 12px 8px;
+    background: #f4e8d3;
+    border-bottom: 1px solid #e4d4b8;
+    gap: 2px;
+  }
+  .p-node {
+    flex: 1;
+    text-align: center;
+    opacity: .42;
+    transition: .25s;
+  }
+  .p-node.active, .p-node.done { opacity: 1; }
+  .p-node.active .p-icon {
+    background: #7a2e1c;
+    border-color: #7a2e1c;
+  }
+  .p-node.done .p-icon {
+    background: #c18b3e;
+    border-color: #c18b3e;
+  }
+  .p-icon {
+    width: 28px;
+    height: 28px;
+    margin: 0 auto 3px;
+    border-radius: 50%;
+    background: #fffaf0;
+    border: 1.5px solid #bfa88a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .p-icon svg { width: 18px; height: 18px; }
+  .p-name { font-size: 10px; color: #5a3d2b; white-space: nowrap; }
+
+  .stage {
+    display: flex;
+    gap: 12px;
+    padding: 14px 16px 8px;
+    align-items: center;
+  }
+  .bottle-wrap {
+    width: 94px;
+    height: 148px;
+    flex-shrink: 0;
+    position: relative;
+  }
+  .bottle-wrap svg { width: 100%; height: 100%; display: block; }
+  .bottle-tag {
+    position: absolute;
+    left: 50%;
+    top: 58%;
+    transform: translate(-50%, -50%);
+    font-size: 11px;
+    font-weight: 700;
+    color: #fff7e6;
+    background: rgba(74, 44, 29, .78);
+    padding: 2px 6px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,.25);
+    white-space: nowrap;
+  }
+
+  .scene-card {
+    flex: 1;
+    min-width: 0;
+    background: #fbf2e1;
+    border: 1px solid #e3d2b6;
+    border-radius: 14px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .scene-svg {
+    width: 112px;
+    height: 78px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .scene-svg svg { width: 100%; height: 100%; }
+  .scene-caption {
+    font-size: 11.5px;
+    color: #6e5642;
+    margin-top: 4px;
+    text-align: center;
+  }
+
+  .stats { padding: 2px 16px 8px; }
+  .stat { margin-bottom: 7px; }
+  .stat-top {
+    display: flex; justify-content: space-between;
+    font-size: 12.5px; margin-bottom: 3px;
+    font-weight: 600;
+  }
+  .bar { height: 10px; background: #eadfcd; border-radius: 99px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 50%; border-radius: 99px; transition: width .45s ease; }
+  #bar-acidity i { background: linear-gradient(90deg,#a33b24,#d45132); }
+  #bar-aroma i { background: linear-gradient(90deg,#9c6b2f,#d99b45); }
+  #bar-color i { background: linear-gradient(90deg,#4a2c1d,#7a4a2b); }
+
+  .step-head { padding: 6px 16px 2px; font-size: 15px; font-weight: 700; color: #4a2c1d; }
+  .step-sub { padding: 0 16px 8px; font-size: 12px; color: #7a6452; }
+
+  .options { padding: 0 16px 10px; }
+  .opt-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-align: left;
+    margin-bottom: 9px;
+    padding: 9px 11px;
+    border: 1px solid #d9c6a8;
+    border-radius: 12px;
+    background: #fff;
+    color: #3b2416;
+    cursor: pointer;
+    transition: .18s;
+  }
+  .opt-btn:hover { background: #f6ead6; border-color: #b9925a; transform: translateY(-1px); }
+  .opt-icon {
+    width: 38px; height: 38px; flex-shrink: 0;
+    background: #faf0dc; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    border: 1px solid #ead8bc;
+  }
+  .opt-icon svg { width: 28px; height: 28px; }
+  .opt-text { flex: 1; min-width: 0; }
+  .opt-text .label { font-size: 14px; font-weight: 650; display: block; }
+  .opt-text .hint { font-size: 11.5px; color: #806b58; margin-top: 2px; display: block; }
+
+  .tip {
+    margin: 0 16px 14px;
+    padding: 9px 11px;
+    background: #fbf1dd;
+    border-left: 3px solid #c18b3e;
+    border-radius: 6px;
+    font-size: 12px;
+    color: #6b523d;
+    line-height: 1.5;
+  }
+
+  .result { padding: 4px 16px 18px; }
+  .result h2 { margin: 4px 0 8px; font-size: 19px; color: #7a2e1c; }
+  .result p { margin: 5px 0; font-size: 13.5px; line-height: 1.55; }
+  .badge {
+    display: inline-block; background: #7a2e1c; color: #fff7e8;
+    padding: 3px 9px; border-radius: 99px; font-size: 12px; margin-right: 5px;
+  }
+  .primary-btn {
+    width: 100%; margin-top: 12px; padding: 11px;
+    border: none; border-radius: 12px; cursor: pointer;
+    background: #4a2c1d; color: #fff6e6; font-size: 15px; font-weight: 700;
+  }
+  .primary-btn:hover { background: #603825; }
+  .hidden { display: none; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🏺 东湖老醋坊</h1>
+    <div class="meta">第 <span id="batchNum">1</span> 批</div>
+  </header>
+
+  <!-- 七道工序图示条 -->
+  <div class="process-strip" id="processStrip"></div>
+
+  <!-- 舞台：醋瓶 + 当前工序图示 -->
+  <div class="stage">
+    <div class="bottle-wrap">
+      <svg viewBox="0 0 120 180" id="bottleSvg">
+        <defs>
+          <clipPath id="bottleClip">
+            <path d="M46,18 L74,18 L74,42 C74,50 96,58 96,78 L96,154 C96,164 88,170 78,170 L42,170 C32,170 24,164 24,154 L24,78 C24,58 46,50 46,42 Z"/>
+          </clipPath>
+          <linearGradient id="glassGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff7e8" stop-opacity=".75"/>
+            <stop offset="100%" stop-color="#d9c6a8" stop-opacity=".35"/>
+          </linearGradient>
+        </defs>
+        <path d="M46,18 L74,18 L74,42 C74,50 96,58 96,78 L96,154 C96,164 88,170 78,170 L42,170 C32,170 24,164 24,154 L24,78 C24,58 46,50 46,42 Z"
+              fill="url(#glassGrad)" stroke="#8f6e45" stroke-width="3"/>
+        <rect x="43" y="10" width="34" height="10" rx="3" fill="#8f5d34"/>
+        <g clip-path="url(#bottleClip)">
+          <rect id="liquidRect" x="20" y="170" width="80" height="0" fill="#c58b3f"/>
+          <ellipse id="liquidTop" cx="60" cy="170" rx="40" ry="5" fill="#e0ab5e" opacity=".75"/>
+        </g>
+        <path d="M35,84 C35,76 41,69 48,65" fill="none" stroke="rgba(255,255,255,.75)" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <div class="bottle-tag" id="bottleTag">空坛</div>
+    </div>
+
+    <div class="scene-card">
+      <div class="scene-svg" id="sceneSvg"></div>
+      <div class="scene-caption" id="sceneCaption">准备选料</div>
+    </div>
+  </div>
+
+  <!-- 三项指标 -->
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-top"><span>酸度</span><span id="val-acidity">50</span></div>
+      <div class="bar" id="bar-acidity"><i></i></div>
+    </div>
+    <div class="stat">
+      <div class="stat-top"><span>香气</span><span id="val-aroma">50</span></div>
+      <div class="bar" id="bar-aroma"><i></i></div>
+    </div>
+    <div class="stat">
+      <div class="stat-top"><span>色泽</span><span id="val-color">50</span></div>
+      <div class="bar" id="bar-color"><i></i></div>
+    </div>
+  </div>
+
+  <div id="gameArea">
+    <div class="step-head" id="stepTitle"></div>
+    <div class="step-sub" id="stepSub"></div>
+    <div class="options" id="options"></div>
+    <div class="tip" id="tipBox"></div>
+  </div>
+
+  <div id="resultArea" class="result hidden"></div>
+</div>
+
+<script>
+/* ---------- 小图标 SVG 库 ---------- */
+const ICONS = {
+  // 工序条/场景用
+  material: `<svg viewBox="0 0 48 48"><ellipse cx="24" cy="34" rx="16" ry="7" fill="#d8b27c" stroke="#7c5428" stroke-width="2"/><circle cx="16" cy="30" r="4" fill="#9c3b26"/><circle cx="24" cy="28" r="4.2" fill="#b34a2f"/><circle cx="32" cy="31" r="4" fill="#8f321f"/><circle cx="21" cy="34" r="3.6" fill="#c58b3f"/><circle cx="28" cy="35" r="3.6" fill="#d99b45"/><path d="M18,22 C18,15 24,10 24,10 C24,10 30,15 30,22" fill="none" stroke="#8f5d34" stroke-width="2" stroke-linecap="round"/></svg>`,
+  steam: `<svg viewBox="0 0 48 48"><path d="M12,28 H36 L33,40 H15 Z" fill="#c59a5b" stroke="#7c5428" stroke-width="2"/><path d="M14,28 C14,22 24,20 34,28" fill="#e6c58e" stroke="#7c5428" stroke-width="2"/><path d="M19,22 C17,17 21,14 19,9" fill="none" stroke="#9e8060" stroke-width="2" stroke-linecap="round"/><path d="M25,21 C23,16 27,13 25,8" fill="none" stroke="#9e8060" stroke-width="2" stroke-linecap="round"/><path d="M31,22 C29,17 33,14 31,9" fill="none" stroke="#9e8060" stroke-width="2" stroke-linecap="round"/></svg>`,
+  koji: `<svg viewBox="0 0 48 48"><rect x="11" y="18" width="26" height="18" rx="3" fill="#c9a46d" stroke="#7c5428" stroke-width="2"/><rect x="15" y="12" width="18" height="16" rx="3" fill="#e0c18d" stroke="#7c5428" stroke-width="2"/><circle cx="21" cy="18" r="1.6" fill="#fff4d8"/><circle cx="27" cy="21" r="1.6" fill="#fff4d8"/><circle cx="24" cy="15" r="1.4" fill="#fff4d8"/><path d="M32,12 C36,8 38,12 42,10" fill="none" stroke="#a33b24" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  alcohol: `<svg viewBox="0 0 48 48"><path d="M14,18 C14,15 34,15 34,18 L32,38 C31,41 17,41 16,38 Z" fill="#b57a45" stroke="#6e4625" stroke-width="2"/><ellipse cx="24" cy="18" rx="10" ry="3.5" fill="#dfae74" stroke="#6e4625" stroke-width="2"/><circle cx="20" cy="26" r="2" fill="#f8e2b8" opacity=".85"/><circle cx="26" cy="23" r="1.6" fill="#f8e2b8" opacity=".85"/><circle cx="28" cy="30" r="2.2" fill="#f8e2b8" opacity=".85"/></svg>`,
+  acetic: `<svg viewBox="0 0 48 48"><path d="M12,20 L36,20 L34,39 H14 Z" fill="#8d5a34" stroke="#5a361d" stroke-width="2"/><path d="M15,24 L33,24" stroke="#f0d7ad" stroke-width="2" stroke-dasharray="3 3"/><path d="M30,10 L40,18" stroke="#6e4625" stroke-width="3" stroke-linecap="round"/><path d="M27,13 L37,21" stroke="#c18b3e" stroke-width="2.4" stroke-linecap="round"/><path d="M24,20 L24,16" stroke="#5a361d" stroke-width="2"/></svg>`,
+  smoke: `<svg viewBox="0 0 48 48"><path d="M13,30 H35 L32,40 H16 Z" fill="#5c3b28" stroke="#3d2618" stroke-width="2"/><path d="M18,30 C17,23 21,21 19,15" fill="none" stroke="#8f7a68" stroke-width="2" stroke-linecap="round"/><path d="M25,29 C24,22 28,20 26,13" fill="none" stroke="#8f7a68" stroke-width="2" stroke-linecap="round"/><path d="M32,30 C31,24 35,22 33,16" fill="none" stroke="#8f7a68" stroke-width="2" stroke-linecap="round"/><path d="M21,40 C22,35 26,35 27,40" fill="#d45132"/></svg>`,
+  aging: `<svg viewBox="0 0 48 48"><path d="M17,14 H31 V19 C35,21 37,26 37,32 C37,38 32,41 24,41 C16,41 11,38 11,32 C11,26 13,21 17,19 Z" fill="#7d4828" stroke="#4d2a15" stroke-width="2"/><rect x="16" y="11" width="16" height="5" rx="2" fill="#a36e42" stroke="#4d2a15" stroke-width="2"/><rect x="19" y="24" width="10" height="9" rx="1.5" fill="#f5e4c3" stroke="#6e4625" stroke-width="1.4"/><text x="24" y="31" font-size="7" text-anchor="middle" fill="#7a2e1c" font-weight="bold">陈</text></svg>`,
+
+  // 选项图标
+  opt_sorghum: `<svg viewBox="0 0 36 36"><ellipse cx="18" cy="26" rx="12" ry="5" fill="#d9b27b" stroke="#7c5428" stroke-width="1.6"/><circle cx="13" cy="23" r="3.2" fill="#9c3b26"/><circle cx="18" cy="21.5" r="3.4" fill="#b84b2e"/><circle cx="23" cy="23.5" r="3.2" fill="#8f321f"/><circle cx="18" cy="26" r="3" fill="#c58b3f"/><path d="M18,17 C18,11 23,8 23,8 C23,8 27,12 24,17" fill="#b84b2e" stroke="#7a2e1c" stroke-width="1.4"/></svg>`,
+  opt_bran: `<svg viewBox="0 0 36 36"><path d="M8,24 C9,16 27,16 28,24 C28,29 24,31 18,31 C12,31 8,29 8,24 Z" fill="#e6c88c" stroke="#8f6938" stroke-width="1.6"/><path d="M12,21 C15,18 21,18 24,21" fill="none" stroke="#c59a5b" stroke-width="1.6" stroke-linecap="round"/><circle cx="14" cy="24" r="1.3" fill="#b78a4c"/><circle cx="19" cy="23" r="1.3" fill="#b78a4c"/><circle cx="23" cy="25" r="1.3" fill="#b78a4c"/><path d="M13,14 L23,14" stroke="#8f6938" stroke-width="1.8" stroke-linecap="round"/></svg>`,
+  opt_mix: `<svg viewBox="0 0 36 36"><path d="M6,22 C8,15 28,15 30,22 C28,29 8,29 6,22 Z" fill="#ebd4a7" stroke="#7c5428" stroke-width="1.6"/><circle cx="13" cy="21" r="2.4" fill="#9c3b26"/><circle cx="19" cy="20" r="2.4" fill="#d99b45"/><circle cx="24" cy="22" r="2.4" fill="#8f5d34"/><circle cx="17" cy="24" r="2.2" fill="#b84b2e"/></svg>`,
+  opt_clock: `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="11" fill="#fff6e5" stroke="#7c5428" stroke-width="2"/><path d="M18,11 V18 L23,21" fill="none" stroke="#7a2e1c" stroke-width="2" stroke-linecap="round"/></svg>`,
+  opt_temp: `<svg viewBox="0 0 36 36"><path d="M18,6 C15,6 13,8 13,11 V21 C10.5,22.5 9,25 9,28 C9,32 13,35 18,35 C23,35 27,32 27,28 C27,25 25.5,22.5 23,21 V11 C23,8 21,6 18,6 Z" fill="#fff2dd" stroke="#7c5428" stroke-width="1.8"/><rect x="16" y="14" width="4" height="13" rx="2" fill="#d45132"/><circle cx="18" cy="28" r="4" fill="#d45132"/></svg>`,
+  opt_shovel: `<svg viewBox="0 0 36 36"><path d="M8,29 L25,12" stroke="#7c5428" stroke-width="3" stroke-linecap="round"/><path d="M23,8 L30,15 L26,19 L19,12 Z" fill="#c59a5b" stroke="#7c5428" stroke-width="1.6"/><path d="M11,14 C14,11 19,11 22,14" fill="none" stroke="#b84b2e" stroke-width="2" stroke-linecap="round"/></svg>`,
+  opt_fire: `<svg viewBox="0 0 36 36"><path d="M18,5 C21,11 27,14 26,22 C25,28 21,31 18,31 C15,31 11,28 10,22 C9,15 15,12 18,5 Z" fill="#d96b32" stroke="#7a2e1c" stroke-width="1.6"/><path d="M18,15 C20,18 22,20 21,24 C20,27 18,28 18,28 C16,28 14,26 15,23 C15,20 17,18 18,15 Z" fill="#f4c25e"/></svg>`,
+  opt_jar: `<svg viewBox="0 0 36 36"><path d="M13,11 H23 V15 C26,17 28,21 28,25 C28,30 24,32 18,32 C12,32 8,30 8,25 C8,21 10,17 13,15 Z" fill="#7d4828" stroke="#4d2a15" stroke-width="1.6"/><rect x="13" y="8" width="10" height="4" rx="1.5" fill="#a36e42" stroke="#4d2a15" stroke-width="1.5"/><rect x="14" y="19" width="8" height="7" rx="1" fill="#f5e4c3"/><text x="18" y="24.5" font-size="5.5" text-anchor="middle" fill="#7a2e1c" font-weight="bold">醋</text></svg>`
+};
+
+/* ---------- 七道工序数据 ---------- */
+const steps = [
+  {
+    name: "选料",
+    title: "1. 选料配比",
+    sub: "高粱为主、麸皮增香，决定底子",
+    scene: "material",
+    sceneCaption: "粮堆配比：高粱 / 麸皮 / 谷糠",
+    tip: "老话说：高粱出醋，麸皮出香。",
+    options: [
+      { label: "高粱为主", hint: "酸度↑，香气略升", icon: "opt_sorghum", effect: { acidity: 9, aroma: 3, color: 0 } },
+      { label: "麸皮为主", hint: "香气↑，酸度一般", icon: "opt_bran", effect: { acidity: 3, aroma: 9, color: 0 } },
+      { label: "均衡配比", hint: "酸香兼顾", icon: "opt_mix", effect: { acidity: 6, aroma: 6, color: 3 } }
+    ]
+  },
+  {
+    name: "蒸料",
+    title: "2. 蒸料",
+    sub: "掌握火候与含水量",
+    scene: "steam",
+    sceneCaption: "木甑蒸粮，蒸汽上涌",
+    tip: "蒸熟不烂、捏成团不粘手最佳。",
+    options: [
+      { label: "蒸 30 分钟", hint: "偏生，出酸一般", icon: "opt_clock", effect: { acidity: 3, aroma: -2, color: 0 } },
+      { label: "蒸 60 分钟", hint: "火候正好", icon: "opt_clock", effect: { acidity: 7, aroma: 5, color: 2 } },
+      { label: "蒸 90 分钟", hint: "过烂，香气受损", icon: "opt_clock", effect: { acidity: 2, aroma: -5, color: 3 } }
+    ]
+  },
+  {
+    name: "制曲",
+    title: "3. 制曲",
+    sub: "曲温决定后续发力",
+    scene: "koji",
+    sceneCaption: "曲块入房，控温培菌",
+    tip: "中温曲兼顾出酸和香气。",
+    options: [
+      { label: "低温曲", hint: "香气偏柔", icon: "opt_temp", effect: { acidity: 3, aroma: 7, color: 0 } },
+      { label: "中温曲", hint: "稳当均衡", icon: "opt_temp", effect: { acidity: 7, aroma: 6, color: 3 } },
+      { label: "高温曲", hint: "偏重出酸和色", icon: "opt_temp", effect: { acidity: 8, aroma: 2, color: 6 } }
+    ]
+  },
+  {
+    name: "酒酵",
+    title: "4. 酒精发酵",
+    sub: "给醋酸发酵准备酒醪",
+    scene: "alcohol",
+    sceneCaption: "发酵缸起泡，酒香渐出",
+    tip: "时间太短酒薄，太长易染杂。",
+    options: [
+      { label: "发酵 5 天", hint: "偏短", icon: "opt_clock", effect: { acidity: 2, aroma: 2, color: 0 } },
+      { label: "发酵 7 天", hint: "合适", icon: "opt_clock", effect: { acidity: 7, aroma: 6, color: 2 } },
+      { label: "发酵 10 天", hint: "偏久，香略散", icon: "opt_clock", effect: { acidity: 5, aroma: -2, color: 4 } }
+    ]
+  },
+  {
+    name: "醋酵",
+    title: "5. 醋酸发酵（翻醅）",
+    sub: "翻醅决定酸度高低",
+    scene: "acetic",
+    sceneCaption: "固态醋醅，翻拌供氧",
+    tip: "勤翻醅供氧足，产酸更旺，但费工。",
+    options: [
+      { label: "勤翻醅（费工）", hint: "酸度明显↑", icon: "opt_shovel", effect: { acidity: 11, aroma: 3, color: 0 } },
+      { label: "正常翻醅", hint: "稳当", icon: "opt_shovel", effect: { acidity: 7, aroma: 5, color: 2 } },
+      { label: "少翻懒翻", hint: "省事但酸低", icon: "opt_shovel", effect: { acidity: 2, aroma: 2, color: 0 } }
+    ]
+  },
+  {
+    name: "熏醅",
+    title: "6. 熏醅",
+    sub: "给陈醋上色提焦香",
+    scene: "smoke",
+    sceneCaption: "熏醅灶火，红褐焦香",
+    tip: "火候过重会发苦，适度才红亮。",
+    options: [
+      { label: "轻熏", hint: "色浅香淡", icon: "opt_fire", effect: { acidity: 2, aroma: 3, color: 4 } },
+      { label: "中熏", hint: "色泽焦香平衡", icon: "opt_fire", effect: { acidity: 3, aroma: 6, color: 9 } },
+      { label: "重熏", hint: "色深但易苦", icon: "opt_fire", effect: { acidity: 2, aroma: -4, color: 11 } }
+    ]
+  },
+  {
+    name: "陈酿",
+    title: "7. 陈酿",
+    sub: "时间换醇厚，也占成本",
+    scene: "aging",
+    sceneCaption: "陈酿醋坛，按年份存放",
+    tip: "陈酿越久越香，但不是越久越适合日常。",
+    options: [
+      { label: "陈酿 3 个月", hint: "周转快，日常醋", icon: "opt_jar", effect: { acidity: 2, aroma: 3, color: 2 } },
+      { label: "陈酿 1 年", hint: "香醇提升", icon: "opt_jar", effect: { acidity: 4, aroma: 8, color: 5 } },
+      { label: "陈酿 3 年", hint: "老醋厚香，压资金", icon: "opt_jar", effect: { acidity: 6, aroma: 13, color: 9 } }
+    ]
+  }
+];
+
+const state = { acidity: 50, aroma: 50, color: 50, step: 0, batch: 1, fill: 0 };
+const $ = id => document.getElementById(id);
+const clamp = v => Math.max(0, Math.min(100, v));
+
+/* 顶部七道工序条 */
+function renderStrip() {
+  const strip = $("processStrip");
+  strip.innerHTML = "";
+  steps.forEach((s, idx) => {
+    const node = document.createElement("div");
+    node.className = "p-node" + (idx === state.step ? " active" : idx < state.step ? " done" : "");
+    node.innerHTML = `
+      <div class="p-icon">${ICONS[s.scene]}</div>
+      <div class="p-name">${s.name}</div>
+    `;
+    strip.appendChild(node);
+  });
+}
+
+function lerpColor(c1, c2, t) {
+  const p = h => [parseInt(h.slice(1,3),16), parseInt(h.slice(3,5),16), parseInt(h.slice(5,7),16)];
+  const a = p(c1), b = p(c2);
+  const r = a.map((v,i) => Math.round(v + (b[i]-v)*t));
+  return `rgb(${r[0]},${r[1]},${r[2]})`;
+}
+
+function updateVisuals() {
+  $("val-acidity").textContent = state.acidity;
+  $("val-aroma").textContent = state.aroma;
+  $("val-color").textContent = state.color;
+
+  $("bar-acidity").firstElementChild.style.width = state.acidity + "%";
+  $("bar-aroma").firstElementChild.style.width = state.aroma + "%";
+  $("bar-color").firstElementChild.style.width = state.color + "%";
+
+  const maxY = 170, minY = 76;
+  const height = (maxY - minY) * (state.fill / 100);
+  const y = maxY - height;
+  const rect = $("liquidRect");
+  const top = $("liquidTop");
+  rect.setAttribute("y", y);
+  rect.setAttribute("height", height);
+
+  const colorT = Math.min(1, state.color / 100);
+  rect.setAttribute("fill", lerpColor("#e6b86a", "#5a2817", colorT));
+  top.setAttribute("cy", y);
+  top.setAttribute("fill", lerpColor("#f2cd88", "#7c3a22", colorT));
+
+  if (state.fill <= 0) $("bottleTag").textContent = "空坛";
+  else if (state.fill < 100) $("bottleTag").textContent = "酿造中";
+  else $("bottleTag").textContent = "出醋啦";
+}
+
+function renderStep() {
+  const s = steps[state.step];
+  $("stepTitle").textContent = s.title;
+  $("stepSub").textContent = s.sub;
+  $("sceneSvg").innerHTML = ICONS[s.scene];
+  $("sceneCaption").textContent = s.sceneCaption;
+  $("tipBox").textContent = "💡 " + s.tip;
+
+  renderStrip();
+
+  const box = $("options");
+  box.innerHTML = "";
+  s.options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "opt-btn";
+    btn.innerHTML = `
+      <span class="opt-icon">${ICONS[opt.icon]}</span>
+      <span class="opt-text">
+        <span class="label">${opt.label}</span>
+        <span class="hint">${opt.hint}</span>
+      </span>
+    `;
+    btn.onclick = () => choose(opt);
+    box.appendChild(btn);
+  });
+}
+
+function choose(opt) {
+  state.acidity = clamp(state.acidity + (opt.effect.acidity || 0));
+  state.aroma   = clamp(state.aroma   + (opt.effect.aroma   || 0));
+  state.color   = clamp(state.color   + (opt.effect.color   || 0));
+
+  state.step++;
+  state.fill = Math.round((state.step / steps.length) * 100);
+
+  if (Math.random() < 0.18 && state.step < steps.length) {
+    if (Math.random() < 0.5) {
+      state.acidity = clamp(state.acidity - 5);
+      showToast("⚠️ 天气返潮，翻醅稍慢：酸度 -5");
+    } else {
+      state.aroma = clamp(state.aroma - 5);
+      showToast("⚠️ 灶火略急：香气 -5");
+    }
+  }
+
+  updateVisuals();
+
+  if (state.step >= steps.length) {
+    renderStrip();
+    finish();
+  } else {
+    renderStep();
+  }
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  let t = document.getElementById("toast");
+  if (!t) {
+    t = document.createElement("div");
+    t.id = "toast";
+    t.style.cssText = `
+      position:fixed;left:50%;bottom:28px;transform:translateX(-50%);
+      background:rgba(59,36,22,.92);color:#fff6e6;padding:9px 14px;
+      border-radius:99px;font-size:13px;z-index:99;box-shadow:0 6px 16px rgba(0,0,0,.2);
+    `;
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.display = "block";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.style.display = "none"; }, 1800);
+}
+
+function finish() {
+  const score = state.acidity * 0.4 + state.aroma * 0.3 + state.color * 0.3;
+  let grade, uses, product;
+
+  if (score >= 85) {
+    grade = "特级老陈醋";
+    uses = "适合老醋品鉴、送礼、陈年醋礼盒；蘸饺子也很出彩。";
+    product = "对应东湖陈酿老醋 / 年货礼盒类产品";
+  } else if (score >= 70) {
+    grade = "一级陈醋";
+    uses = "适合日常蘸饺子、拌凉菜、炒菜提香。";
+    product = "对应东湖日常调味陈醋类产品";
+  } else if (score >= 55) {
+    grade = "二级陈醋";
+    uses = "适合泡腊八蒜、炖菜调味，酸香够用。";
+    product = "对应东湖实惠装 / 餐饮调味类产品";
+  } else {
+    grade = "试酿醋";
+    uses = "酸香偏弱或颜色过重，适合腌制底醋。";
+    product = "这一批先当练手，下一批调整火候。";
+  }
+
+  $("gameArea").classList.add("hidden");
+  $("bottleTag").textContent = grade.slice(0, 2);
+  $("sceneCaption").textContent = "成品出坛：" + grade;
+
+  const res = $("resultArea");
+  res.classList.remove("hidden");
+  res.innerHTML = `
+    <h2>🏺 ${grade}</h2>
+    <p><span class="badge">酸度 ${state.acidity}</span><span class="badge">香气 ${state.aroma}</span><span class="badge">色泽 ${state.color}</span></p>
+    <p><strong>综合评分：</strong>${score.toFixed(1)} 分</p>
+    <p><strong>适合吃法：</strong>${uses}</p>
+    <p><strong>产品认知：</strong>${product}</p>
+    <p style="color:#806b58;font-size:12px;">* 本游戏为传统酿醋流程科普简化模拟，数值仅供互动体验，不代表真实生产参数。</p>
+    <button class="primary-btn" onclick="nextBatch()">再酿一坛</button>
+  `;
+}
+
+function nextBatch() {
+  state.acidity = 50;
+  state.aroma = 50;
+  state.color = 50;
+  state.step = 0;
+  state.fill = 0;
+  state.batch++;
+  $("batchNum").textContent = state.batch;
+
+  $("resultArea").classList.add("hidden");
+  $("gameArea").classList.remove("hidden");
+  updateVisuals();
+  renderStep();
+}
+
+updateVisuals();
+renderStep();
+</script>
+</body>
+</html>
