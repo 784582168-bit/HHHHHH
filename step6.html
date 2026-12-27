@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>熏醅 · 老陈醋化学科普卡</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: #f5eee0;
+    color: #3b2416;
+    padding: 16px;
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .card {
+    width: 100%;
+    max-width: 460px;
+    background: #fffaf0;
+    border: 1px solid #e2d2b8;
+    border-radius: 18px;
+    box-shadow: 0 10px 28px rgba(74, 44, 29, 0.12);
+    overflow: hidden;
+    align-self: flex-start;
+  }
+  header {
+    padding: 15px 18px;
+    background: #4a2c1d;
+    color: #f8ecd8;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 { margin: 0; font-size: 16px; letter-spacing: 1px; }
+  header span { font-size: 12px; color: #e8c99d; }
+
+  .hero {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 18px 8px;
+  }
+  .hero-icon {
+    width: 66px;
+    height: 66px;
+    flex-shrink: 0;
+    background: #fbf2e1;
+    border: 1px solid #e3d2b6;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .hero-icon svg { width: 48px; height: 48px; }
+  .hero h2 {
+    margin: 0 0 3px;
+    font-size: 20px;
+    color: #7a2e1c;
+  }
+  .hero p {
+    margin: 0;
+    font-size: 12.5px;
+    color: #806b58;
+  }
+
+  .body { padding: 8px 18px 18px; }
+
+  .formula {
+    font-family: "Times New Roman", "PingFang SC", serif;
+    background: #fff;
+    border: 1px dashed #c9b18c;
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 13.5px;
+    line-height: 1.65;
+    color: #4a2c1d;
+    margin-bottom: 12px;
+  }
+  .formula strong { color: #7a2e1c; }
+
+  .row {
+    background: #fbf2e1;
+    border-left: 3px solid #c18b3e;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 10px;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+  .row strong {
+    display: block;
+    color: #5b2a17;
+    font-size: 12.5px;
+    margin-bottom: 3px;
+  }
+
+  .three {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+    margin: 12px 0;
+  }
+  .three div {
+    background: #f6ead6;
+    border: 1px solid #e2d2b8;
+    border-radius: 10px;
+    padding: 8px 7px;
+    text-align: center;
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+  .three b { display: block; color: #7a2e1c; margin-bottom: 2px; font-size: 12px; }
+
+  .note {
+    font-size: 11.5px;
+    color: #806b58;
+    line-height: 1.5;
+    background: #f8f0e2;
+    border-radius: 8px;
+    padding: 9px 11px;
+    margin-top: 10px;
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <h1>🏺 东湖老陈醋 · 化学科普卡</h1>
+    <span>工序 06 / 07</span>
+  </header>
+
+  <div class="hero">
+    <div class="hero-icon">
+      <!-- 熏醅图示 -->
+      <svg viewBox="0 0 48 48">
+        <path d="M12,30 H36 L33,41 H15 Z" fill="#5c3b28" stroke="#3d2618" stroke-width="2"/>
+        <path d="M17,30 C16,23 20,21 18,14" fill="none" stroke="#8f7a68" stroke-width="2" stroke-linecap="round"/>
+        <path d="M24,29 C23,22 27,20 25,12" fill="none" stroke="#8f7a68" stroke-width="2" stroke-linecap="round"/>
+        <path d="M31,30 C30,24 34,22 32,15" fill="none" stroke="#8f7a68" stroke-width="2" stroke-linecap="round"/>
+        <path d="M20,41 C21,36 27,36 28,41" fill="#d45132"/>
+      </svg>
+    </div>
+    <div>
+      <h2>熏醅</h2>
+      <p>给陈醋上色提香，关键在控火候</p>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="formula">
+      <strong>核心化学变化：</strong><br>
+      还原糖 + 氨基酸/肽 ──加热──> 类黑精 + 香气物质（美拉德反应）<br>
+      糖类 ──高温──> 焦糖色 + 焦糖香气（焦糖化反应）
+    </div>
+
+    <div class="row">
+      <strong>现场与师傅经验</strong>
+      看醋醅颜色由浅转红褐、闻焦香是否出来、控制熏制火候和翻拌；颜色到了、香味正就停，避免熏焦发苦。
+    </div>
+
+    <div class="row">
+      <strong>化学解释</strong>
+      熏醅受热时，醋醅里的还原糖和氨基酸发生美拉德反应，生成褐色类黑精和焦香风味物质；同时糖类发生焦糖化，进一步加深色泽、增加焦甜香。
+    </div>
+
+    <div class="row">
+      <strong>对陈醋品质的影响</strong>
+      熏醅是山西老陈醋“色深、香浓”的关键工序之一。适度熏制让醋呈红褐色、带焦香；火候过头会产生苦味和焦糊感。
+    </div>
+
+    <div class="three">
+      <div><b>轻熏</b>色浅、焦香淡</div>
+      <div><b>中熏</b>红褐、香色平衡</div>
+      <div><b>重熏</b>色深、易发苦</div>
+    </div>
+
+    <div class="note">
+      说明：本卡为传统酿醋工艺的科普化解释，用于帮助理解工序与现象，具体火候、时间和参数以醋坊实际操作及公开工艺资料为准。
+    </div>
+  </div>
+</div>
+</body>
+</html>
